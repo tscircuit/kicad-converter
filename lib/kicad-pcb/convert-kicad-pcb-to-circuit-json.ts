@@ -102,8 +102,9 @@ function convertPadToPcbPad(
         shape: padShape === "roundrect" ? "rect" : padShape,
         x: position.x,
         y: position.y,
-        width: pad.size[0],
-        height: pad.size[1],
+        ...(padShape === "circle"
+          ? { radius: pad.size[0] / 2 }
+          : { width: pad.size[0], height: pad.size[1] }),
         layer: layer,
         port_hints: [pad.number],
         pcb_component_id: footprint.uuid || generateUniqueId(),

@@ -495,14 +495,17 @@ function convertPcbSmtPadToPad(
   component: CJ.PcbComponent,
   connMap: ConnectivityMap,
 ): Pad | null {
-  if (pad.shape === "rect") {
+  if (pad.shape === "rect" || pad.shape === "circle") {
     return {
       number: pad.port_hints?.find((ph) => ph.match(/^\d+$/)) || "",
       type: "smd",
       net: netIdToNetRef(connMap.getNetConnectedToId(pad.pcb_smtpad_id)!),
-      shape: "roundrect",
+      shape: pad.shape === "circle" ? "circle" : "roundrect",
       at: [pad.x - component.center.x, pad.y - component.center.y],
-      size: [pad.width, pad.height],
+      size:
+        pad.shape === "circle"
+          ? [2 * pad.radius, 2 * pad.radius]
+          : [pad.width, pad.height],
       layers: [mapToKicadLayer(pad.layer)].filter(Boolean) as string[],
     }
   }
